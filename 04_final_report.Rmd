@@ -1,0 +1,121 @@
+---
+title: "04_final_report"
+author: "Luna Abraha"
+date: "2025-04-27"
+output: html_document:
+  toc: true
+    toc_depth: 2
+    number_sections: false
+    df_print: paged
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+```{r}
+
+ # LOADING LIBRARIES
+
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(tidyr)
+
+```
+
+
+```{r}
+
+# FILE PATHS
+  top_folder <- "projects/Economic & Social project/"
+  data_clean <- read_csv(paste0(top_folder, "Data/clean/state_level_data_2022.csv"), show_col_types = FALSE)
+
+
+
+```
+
+
+```{r}
+
+  # Median Income vs. Percent Uninsured
+   medInc_PercUnins <- ggplot(data_clean, aes(x = Median_Income, y = Percent_Uninsured)) +
+      geom_point(color = "steelblue", size = 3) +
+      geom_smooth(method = "lm", se = FALSE, color = "darkred") +
+      labs(
+        title = "Median Income vs. Percent Uninsured (2022)",
+        x = "Median Household Income",
+        y = "Percent Uninsured"
+      ) +
+      theme_minimal()
+
+
+
+
+```
+
+```{r}
+
+  # Percent Bachelor’s Degree vs. Percent in Poverty
+
+   PercBach_PercPov <- ggplot(data_clean, aes(x = Percent_Bachelors, y = Percent_Poverty)) +
+    geom_point(color = "forestgreen", size = 3) +
+    geom_smooth(method = "lm", se = FALSE, color = "black") +
+    labs(
+      title = "Bachelor’s Degree vs. Poverty Rate (2022)",
+      x = "% with Bachelor's Degree or Higher",
+      y = "% Below Poverty Line"
+    ) +
+    theme_minimal()
+
+  
+
+```
+
+```{r}
+
+  # Top 5 States by % Uninsured
+
+   top5_PercUins <-  data_clean %>%
+      select(State, Percent_Uninsured) %>%
+      arrange(desc(Percent_Uninsured)) %>%
+      slice_head(n = 5)
+
+
+
+
+
+```
+
+### COORELATION MATRIX STRTS
+
+```{r}
+
+  library(corrr)
+
+  summary_vars <- data_clean %>%
+    select(Percent_Uninsured, Percent_Poverty, Percent_Bachelors,
+           Percent_Black, Percent_White, Percent_Asian, Median_Income)
+
+ sumVars_clean <- summary_vars %>%
+    correlate() %>%
+    stretch() %>%
+    ggplot(aes(x = x, y = y, fill = r)) +
+    geom_tile(color = "white") +
+    scale_fill_gradient2(low = "red", high = "blue", mid = "white", midpoint = 0) +
+    labs(
+      title = "Correlation Matrix of Key Variables",
+      x = NULL,
+      y = NULL
+    ) +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+```
+
+```{r}
+
+```
+

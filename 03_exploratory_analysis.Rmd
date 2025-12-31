@@ -1,0 +1,222 @@
+---
+title: "03_exploratory_analysis"
+author: "Luna Abraha"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+
+  # LOADING LIBRARIES
+
+    library(readr)
+    library(dplyr)
+    library(ggplot2)
+    library(tidyr)
+    library(corrr)
+
+```
+
+```{r}
+
+  # FILE PATHS 
+    top_folder <- "projects/Economic & Social project/"
+
+
+
+```
+
+```{r}
+
+  # READING IN DATA
+
+    data_clean <- read_csv(
+  paste0(top_folder, "Data/clean/state_level_data_2022.csv"),
+  show_col_types = FALSE)
+
+
+
+
+```
+
+#### SUMMARIZING STATS
+```{r}
+  
+  # SUMMARY OF PERCENTAGES POV,INS,ED,RACE
+    summary_vars <- data_clean %>%
+      select(
+        Percent_Uninsured, Percent_Poverty, Percent_Bachelors,
+        Percent_Black, Percent_White, Percent_Asian, Median_Income
+      )
+
+  # summary(summary_vars)
+
+
+```
+
+#### CORRELATION
+
+```{r}
+
+cor_matrix <- summary_vars %>%
+  correlate()
+
+ cor_matrix %>% 
+  stretch() %>%
+  ggplot(aes(x = x, y = y, fill = r)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient2(low = "red", high = "blue", mid = "white", midpoint = 0) +
+  labs(
+    title = "Correlation Matrix of Key Variables",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+
+```
+
+########  SCATTERPLOTS ########
+```{r}
+
+
+  # INCOME VS UNINSURED
+   inc_ins <- ggplot(data_clean, aes(x = Median_Income, y = Percent_Uninsured)) +
+      geom_point(color = "steelblue", size = 3) +
+      geom_smooth(method = "lm", se = FALSE, color = "darkred") +
+      labs(
+        title = "Median Income vs. Percent Uninsured (2022)",
+        x = "Median Household Income",
+        y = "Percent Uninsured"
+      ) +
+      theme_minimal()
+
+  inc_ins
+  
+  
+  # BOXPLOT FOR UNINS. BY RACE
+  
+    race_long <- data_clean %>% select(State, starts_with("Percent_")) %>%
+      pivot_longer(
+        cols = starts_with("Percent_"),
+        names_to = "Variable",
+        values_to = "Value"
+      )
+    
+    head(race_long)
+
+  
+  # TOP 5 & BOTTOM 5 STATES FOR UNINS.  
+     data_clean %>%
+      select(State, Percent_Uninsured) %>%
+      arrange(desc(Percent_Uninsured)) %>%
+      slice_head(n = 5)
+    
+    data_clean %>%
+      select(State, Percent_Uninsured) %>%
+      arrange(Percent_Uninsured) %>%
+      slice_head(n = 5)
+ 
+  
+  
+  
+
+```
+
+```{r}
+
+
+  # BACHELORS VS POVERTY % 
+ 
+  bachelr_pov <- ggplot(data_clean, aes(x = Percent_Bachelors, y = Percent_Poverty)) +
+  geom_point(color = "forestgreen", size = 3) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  labs(
+    title = "Education vs. Poverty Rate (2022)",
+    x = "% with Bachelor's Degree or Higher",
+    y = "% Below Poverty Line"
+  ) +
+  theme_minimal()
+
+  bachelr_pov
+  
+  
+
+
+```
+
+```{r}
+
+#  BARPLOTS
+
+  # UNINSURED % BY STATE
+    ggplot(data_clean, aes(x = reorder(State, -Percent_Uninsured), y = Percent_Uninsured)) +
+      geom_col(fill = "dodgerblue") +
+      coord_flip() +
+      labs(title = "% Uninsured by State (2022)", x = "State", y = "% Uninsured") +
+      theme_minimal()
+
+
+  
+```
+
+```{r}
+
+
+  # BOXPLOT FOR INS. FOR RACES
+
+    ggplot(race_long %>% filter(str_detect(Variable, "Black|White|Asian|Native|Hawaiian|Multiracial")),
+         aes(x = Variable, y = Value)) +
+    geom_boxplot(fill = "lightblue") +
+    labs(
+      title = "Distribution of Race Composition by State",
+      x = "Race Group",
+      y = "Percent of Population"
+    ) +
+    theme_minimal()
+
+
+
+
+```
+
+
+
+#### Findings
+
+# - States with **higher income** tend to have **lower uninsured rates**.
+# - **Educational attainment** (bachelor’s or higher) is **negatively correlated** with poverty.
+# - Race-based disparities are evident: states with **higher % Black populations** often have higher uninsured rates.
+
+
+
+#### OUTPUTTING
+```{r}
+
+
+data_clean %>%
+  select(State, Percent_Uninsured, Percent_Poverty, Percent_Bachelors, Median_Income) %>%
+  arrange(desc(Percent_Uninsured)) %>%
+  write_csv(paste0(top_folder, "Data/clean/summary_table_uninsured.csv"))
+
+
+
+```
+
+```{r}
+
+
+```
+
+## Conclusion
+
+<!-- This analysis explores how economic and social factors — such as income, education, and race — relate to health insurance coverage across U.S. states in 2022. Future work could examine: -->
+<!-- - Changes over time (2018–2024) -->
+<!-- - ZIP-level disparities -->
+<!-- - Integration into an interactive Shiny dashboard -->
+

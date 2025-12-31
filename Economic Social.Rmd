@@ -1,0 +1,50 @@
+---
+title: "Economic & Social"
+author: "Luna"
+date: "4/19/2025"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+
+
+install.packages(c(
+  "tidycensus", "dplyr", "ggplot2", "readr", "sf", "tigris", "tidyr",
+  "leaflet", "plotly", "knitr", "stringr", "lubridate"
+))
+
+# Load in RMarkdown setup chunk
+  library(tidycensus)
+library(dplyr)
+library(ggplot2)
+library(readr)
+library(tidyr)
+  library(sf)
+  library(tigris)
+library(leaflet)
+  library(plotly)
+library(knitr)
+library(stringr)
+library(lubridate)
+
+
+
+```
+
+
+```{r}
+
+# 
+# dir.create("Data/raw", recursive = TRUE, showWarnings = FALSE)
+# dir.create("Data/clean", showWarnings = FALSE)
+# dir.create("Scripts", showWarnings = FALSE)
+# dir.create("Outputs", showWarnings = FALSE)
+# dir.create("Docs", showWarnings = FALSE)
+
+
+```
+

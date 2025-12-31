@@ -1,0 +1,90 @@
+---
+title: "02_data_cleaning"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+```{r}
+
+  # LOADING LIBRARY
+
+  library(dplyr)
+  library(readr)
+  library(tidyr)
+
+```
+
+```{r}
+
+# SETTING FOLDER PATHS 
+    top_folder <- "projects/Economic & Social project/"
+  
+    
+
+```
+
+
+```{r}
+
+ # READING IN DATA
+
+  insurance <- read_csv(paste0(top_folder, "Data/raw/uninsured_by_state_2022.csv"))
+  income <- read_csv(paste0(top_folder, "Data/raw/median_income_by_state_2022.csv"))
+  poverty <- read_csv(paste0(top_folder, "Data/raw/poverty_by_state_2022.csv"))
+  education <- read_csv(paste0(top_folder, "Data/raw/education_grouped_by_state_2022.csv"))
+  race <- read_csv(paste0(top_folder, "Data/raw/race_population_by_state_2022.csv"))
+  total_pop <- read_csv(paste0(top_folder, "Data/raw/total_population_by_state_2022.csv"))
+
+
+```
+
+
+```{r}
+
+ # JOINING ALL DATASETS BY COMMON VAR
+
+    # JOINING BY STATE 
+    data_joined <- total_pop %>%
+      rename(State = NAME, Total_Pop = B01003_001E) %>%
+      left_join(insurance %>% rename(Uninsured = B27010_017E), by = c("State" = "NAME")) %>%
+      left_join(income %>% rename(Median_Income = B19013_001E), by = c("State" = "NAME")) %>%
+      left_join(poverty %>% rename(Poverty_Count = B17001_002E), by = c("State" = "NAME")) %>%
+      left_join(education, by = c("State" = "NAME")) %>%
+      left_join(race, by = c("State" = "NAME"))
+
+
+```
+
+```{r}
+
+  # CALCULATING PERCENTAGES 
+
+    data_clean <- data_joined %>%
+      mutate(
+        Percent_Uninsured = Uninsured / Total_Pop * 100,
+        Percent_Poverty = Poverty_Count / Total_Pop * 100,
+        Percent_Bachelors = Bachelors_or_Higher / Total_25plus * 100,
+        Percent_Black = Black / Total_Pop * 100,
+        Percent_White = White / Total_Pop * 100,
+        Percent_Asian = Asian / Total_Pop * 100,
+        Percent_Native = Native / Total_Pop * 100,
+        Percent_Hawaiian = Hawaiian / Total_Pop * 100,
+        Percent_Multiracial = Multiracial / Total_Pop * 100
+      )
+
+
+```
+
+```{r}
+
+
+    write_csv(data_clean, paste0(top_folder, "Data/clean/state_level_data_2022.csv"))
+
+
+```
+

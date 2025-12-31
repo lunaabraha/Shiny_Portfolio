@@ -1,0 +1,107 @@
+---
+title: "Patient Satisfaction Sentiment Analysis"
+author: "Luna Abraha"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    df_print: paged
+    
+---
+
+
+```{r setup, include=FALSE}
+
+  knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+    
+
+    library(tidyverse)
+    library(plotly)
+    library(DT)
+    library(wordcloud)
+    library(RColorBrewer) 
+
+
+```
+
+```{r}
+
+  # SETTING FILE PATH 
+
+    top_folder <- "projects/Patient Satisfaction Analysis/"
+
+
+  # SOURCING R FILE
+
+    source("Patient_Satisfaction_Project.R")
+
+
+
+```
+
+
+## Executive Summary
+
+- **Average net sentiment:** `r sentiment_summary$avg_sentiment`
+- **Standard deviation:** `r sentiment_summary$stdev_sentiment`
+- **Sentiment range:** `r sentiment_summary$min_sentiment` to `r sentiment_summary$max_sentiment`
+
+## Project Overview
+
+This analysis explores patient sentiment over time and by provider using NLP methods in R.
+
+
+
+```{r}
+
+
+  ## Data & Preprocessing
+    glimpse(survey_data)
+    
+      
+      print(head(sentiment_data))
+      print(head(sentiment_by_provider))
+      
+
+  ## Net Sentiment Over Time    
+    sentiment_time_plotly
+    
+    
+  ## Net Sentiment by Provider    
+    provider_sentiment_plotly
+    
+    
+```
+
+
+```{r, eval=FALSE}
+
+
+# Word Cloud of Patient Comments
+
+    wordcloud(words = all_words_count$word, freq = all_words_count$n,
+                  min.freq = 3,
+                  max.words = 100,
+                  rot.per = 0.25,
+                  colors = brewer.pal(8, "Dark2"))
+
+    
+    
+
+```
+
+    
+```{r}
+
+
+      # Most Common Sentiment Words
+
+      DT::datatable(rbind(
+          cbind(Word = top_pos_words$word, Count = top_pos_words$n, Sentiment = "Positive"),
+          cbind(Word = top_neg_words$word, Count = top_neg_words$n, Sentiment = "Negative")),
+        caption = "Top Positive and Negative Words (Bing Lexicon)")
+
+
+```
+
